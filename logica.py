@@ -43,46 +43,36 @@ def registrar_alumno(cedula, nombre, apellido):
             db.close()
     return "error"
 
-# 3. MARCAR ASISTENCIA (Con estado Asistió/Faltó)
-def marcar_asistencia(cedula, asistio_valor):
+def registrar_o_actualizar_asistencia(cedula, asistio_valor):
     db = obtener_conexion()
-    if db:
-        try:
-            ahora = datetime.now()
-            fecha = ahora.strftime('%Y-%m-%d')
-            hora = ahora.strftime('%H:%M:%S')
+    if not db: return False
+    
+    try:
+        fecha_hoy = datetime.now().strftime('%Y-%m-%d')
+        cursor = db.cursor()
+        
+        # 1. Verificar si ya existe un registro para este alumno hoy
+        sql_check = "SELECT id FROM asistencia WHERE cedula_alumno = %s AND fecha = %s"
+        cursor.execute(sql_check, (cedula, fecha_hoy))
+        registro = cursor.fetchone()
+        
+        if registro:
+            # 2. Si existe, ACTUALIZAR
+            sql_update = "UPDATE asistencia SET asistio = %s WHERE cedula_alumno = %s AND fecha = %s"
+            cursor.execute(sql_update, (asistio_valor, cedula, fecha_hoy))
+        else:
+            # 3. Si no existe, INSERTAR
+            sql_insert = "INSERT INTO asistencia (cedula_alumno, fecha, hora, asistio) VALUES (%s, %s, %s, %s)"
+            hora_actual = datetime.now().strftime('%H:%M:%S')
+            cursor.execute(sql_insert, (cedula, fecha_hoy, hora_actual, asistio_valor))
             
-            with db.cursor() as cursor:
-                # Agregamos la columna 'asistio' (1 o 0)
-                sql = "INSERT INTO asistencia (cedula_alumno, fecha, hora, asistio) VALUES (%s, %s, %s, %s)"
-                cursor.execute(sql, (cedula, fecha, hora, asistio_valor))
-            db.commit()
-            print(f" Asistencia registrada para la cédula: {cedula}")
-            return True
-        except Exception as e:
-            print(f" Error en asistencia: {e}")
-            return False
-        finally:
-            db.close()
-
-#4 actualizar lista asistencia
-def actualizar_asistencia_rapida(cedula, estado):
-    db = obtener_conexion()
-    if db:
-        try:
-            with db.cursor() as cursor:
-                # Actualizamos el estado para la cédula seleccionada
-                # Nota: Esto asume que buscas actualizar el registro del día actual
-                sql = "UPDATE asistencia SET estado_asistencia = %s WHERE cedula_alumno = %s"
-                cursor.execute(sql, (estado, cedula))
-            db.commit()
-            return True
-        except Exception as e:
-            print(f"Error al actualizar: {e}")
-            return False
-        finally:
-            db.close()
-    return False
+        db.commit()
+        return True
+    except Exception as e:
+        print(f"Error: {e}")
+        return False
+    finally:
+        db.close()
 
 #5 registrar nuevo usuario 
 def registrar_usuario(usuario,password):

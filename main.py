@@ -155,7 +155,7 @@ class VentanaPrincipal(ctk.CTkToplevel):
         nuevo_estado = 1 if respuesta else 0
 
         # 5. Llamamos a la lógica para actualizar la DB
-        if logica.actualizar_asistencia_rapida(cedula, nuevo_estado):
+        if logica.registrar_o_actualizar_asistencia(cedula, nuevo_estado):
             estado_texto = "ASISTENTE" if nuevo_estado == 1 else "NO ASISTENTE"
             messagebox.showinfo("Éxito", f"Se actualizó correctamente a: {estado_texto}")
             # Opcional: puedes refrescar la tabla si tienes una columna que muestre el estado
@@ -231,7 +231,7 @@ class VentanaPrincipal(ctk.CTkToplevel):
             messagebox.showerror("Cédula Duplicada", f"La cédula {c} ya existe.\nIngrese un número de identidad válido.")
             return
         elif status == "ok":
-            if logica.marcar_asistencia(c, asistio):
+            if logica.registrar_o_actualizar_asistencia(c, asistio):
                 messagebox.showinfo("Éxito", f"Registro de {n} completado con éxito")
                 self.limpiar()
                 if self.lista_visible:
