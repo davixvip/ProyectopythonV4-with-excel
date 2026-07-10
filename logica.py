@@ -52,7 +52,7 @@ def registrar_o_actualizar_asistencia(cedula, estado_asistencia):
         cursor = db.cursor()
         
         # 1. Verificar si ya existe un registro para este alumno hoy
-        sql_check = "SELECT id FROM asistencia WHERE cedula_alumno = %s AND fecha = %s"
+        sql_check = "SELECT id_asistencia FROM asistencia WHERE cedula_alumno = %s AND fecha = %s"
         cursor.execute(sql_check, (cedula, fecha_hoy))
         registro = cursor.fetchone()
         
