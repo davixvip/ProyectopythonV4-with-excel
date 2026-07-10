@@ -43,7 +43,7 @@ def registrar_alumno(cedula, nombre, apellido):
             db.close()
     return "error"
 
-def registrar_o_actualizar_asistencia(cedula, asistio_valor):
+def registrar_o_actualizar_asistencia(cedula, estado_asistencia):
     db = obtener_conexion()
     if not db: return False
     
@@ -59,12 +59,12 @@ def registrar_o_actualizar_asistencia(cedula, asistio_valor):
         if registro:
             # 2. Si existe, ACTUALIZAR
             sql_update = "UPDATE asistencia SET asistio = %s WHERE cedula_alumno = %s AND fecha = %s"
-            cursor.execute(sql_update, (asistio_valor, cedula, fecha_hoy))
+            cursor.execute(sql_update, (estado_asistencia, cedula, fecha_hoy))
         else:
             # 3. Si no existe, INSERTAR
             sql_insert = "INSERT INTO asistencia (cedula_alumno, fecha, hora, asistio) VALUES (%s, %s, %s, %s)"
             hora_actual = datetime.now().strftime('%H:%M:%S')
-            cursor.execute(sql_insert, (cedula, fecha_hoy, hora_actual, asistio_valor))
+            cursor.execute(sql_insert, (cedula, fecha_hoy, hora_actual, estado_asistencia))
             
         db.commit()
         return True
