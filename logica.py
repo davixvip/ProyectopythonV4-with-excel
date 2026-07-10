@@ -128,26 +128,6 @@ def obtener_lista_alumnos():
     finally:
         db.close()
 #7 actualizar lista de asistencia
-def actualizar_asistencia_rapida(cedula, nuevo_estado):
-    db = obtener_conexion()
-    if db:
-        try:
-            ahora = datetime.now()
-            fecha = ahora.strftime('%Y-%m-%d')
-            hora = ahora.strftime('%H:%M:%S')
-            with db.cursor() as cursor:
-                # Usamos REPLACE o una lógica de INSERT ... ON DUPLICATE KEY si quieres actualizar el registro del día
-                sql = """INSERT INTO asistencia (cedula_alumno, fecha, hora, asistio) 
-                         VALUES (%s, %s, %s, %s) 
-                         ON DUPLICATE KEY UPDATE asistio = %s, hora = %s"""
-                cursor.execute(sql, (cedula, fecha, hora, nuevo_estado, nuevo_estado, hora))
-            db.commit()
-            return True
-        except Exception as e:
-            print(f"Error al actualizar: {e}")
-            return False
-        finally:
-            db.close()
-    return False
+
 
 
